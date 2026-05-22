@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You, Laiba</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Quicksand:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --pink-soft: #f8a4c8;
+            --pink-deep: #e86aab;
+            --pink-light: #fdd6e5;
+            --lavender: #c9a7eb;
+            --lavender-deep: #9b72cf;
+            --peach: #ffd6ba;
+            --gold: #f0c27f;
+            --night-top: #0a0a2e;
+            --night-mid: #1a1a4e;
+            --night-bottom: #2d1b4e;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            background: var(--night-top);
+        }
+
+        html.scrollable, html.scrollable body {
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: auto;
+            min-height: 100%;
+        }
+
+        /* ===== LANDING ===== */
+        #stage-landing {
+            position: fixed; inset: 0; z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 30%, #4a2068 60%, #1a0a2e 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            transition: opacity 1.2s ease, transform 1.2s ease;
+        }
+        #stage-landing.hide { opacity: 0; transform: scale(1.1); pointer-events: none; }
+        @keyframes gradientShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+        .sparkle {
+            position: absolute; width: 4px; height: 4px; background: white;
+            border-radius: 50%; animation: sparkleFloat linear infinite; opacity: 0;
+        }
+        @keyframes sparkleFloat {
+            0%{opacity:0;transform:translateY(0) scale(0)} 10%{opacity:1;transform:translateY(-20px) scale(1)}
+            90%{opacity:1;transform:translateY(-120px) scale(1)} 100%{opacity:0;transform:translateY(-140px) scale(0)}
+        }
+
+        .envelope-container {
+            position: relative; cursor: pointer; transition: transform 0.3s ease;
+        }
+        .envelope-container:hover { transform: scale(1.05); }
+        .envelope-container:hover .envelope-glow { opacity: 1; }
+        .envelope-glow {
+            position: absolute; inset: -30px;
+            background: radial-gradient(ellipse, rgba(248,164,200,0.3), transparent 70%);
+            border-radius: 50%; opacity: 0.5; transition: opacity 0.4s ease; pointer-events: none;
+        }
+        .envelope { width: 240px; height: 160px; position: relative; transform-style: preserve-3d; }
+        .envelope-body {
+            width: 240px; height: 160px;
+            background: linear-gradient(145deg, #fdd6e5, #f8a4c8);
+            border-radius: 8px; position: relative;
+            box-shadow: 0 15px 50px rgba(248,164,200,0.3), 0 5px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .envelope-body::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+            background: linear-gradient(145deg, #feeaf2, #fdd6e5);
+            clip-path: polygon(0 0, 50% 70%, 100% 0);
+        }
+        .envelope-flap {
+            width: 240px; height: 100px; position: absolute; top: 0; left: 0;
+            background: linear-gradient(180deg, #feeaf2, #fdd6e5);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top center; transition: transform 0.6s ease; z-index: 2;
+        }
+        .envelope-container:hover .envelope-flap { transform: rotateX(30deg); }
+        .envelope-heart {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            font-size: 32px; z-index: 3;
+            filter: drop-shadow(0 2px 8px rgba(232,106,171,0.5));
+            animation: heartPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes heartPulse { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.15)} }
+        .landing-title {
+            font-family: 'Dancing Script', cursive; font-size: clamp(1.8rem,4vw,2.8rem);
+            color: var(--pink-light); margin-bottom: 40px; text-align: center;
+            opacity: 0; animation: fadeInUp 1.5s ease 0.3s forwards;
+            text-shadow: 0 0 30px rgba(248,164,200,0.5);
+        }
+        .landing-subtitle {
+            font-family: 'Quicksand', sans-serif; font-size: clamp(0.85rem,2vw,1.1rem);
+            color: rgba(253,214,229,0.6); margin-top: 30px; letter-spacing: 3px;
+            text-transform: uppercase; opacity: 0; animation: fadeInUp 1.5s ease 0.8s forwards;
+        }
+        .landing-subtitle span { animation: subtlePulse 2s ease-in-out infinite; display: inline-block; }
+        @keyframes subtlePulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ===== MAIN STAGE ===== */
+        #stage-main {
+            position: relative; width: 100%; min-height: 100vh; z-index: 10;
+            opacity: 0; pointer-events: none; transition: opacity 1.5s ease;
+        }
+        #stage-main.active { opacity: 1; pointer-events: all; }
+
+        .sky-canvas { position: fixed; inset: 0; z-index: 1; }
+        .aurora {
+            position: fixed; inset: 0; z-index: 2; opacity: 0.3; pointer-events: none;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(200,167,235,0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 30%, rgba(248,164,200,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(255,214,186,0.1) 0%, transparent 50%);
+            animation: auroraMove 12s ease-in-out infinite alternate;
+        }
+        @keyframes auroraMove { 0%{transform:translateX(-5%) translateY(-2%);opacity:0.25} 100%{transform:translateX(5%) translateY(2%);opacity:0.4} }
+
+        #tree-canvas {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            z-index: 5; pointer-events: none;
+            transition: opacity 1.5s ease;
+        }
+        #tree-canvas.fade-out { opacity: 0; }
+
+        .ground {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
+            background: linear-gradient(to top, #1a0a2e, #1a0a2e 30%, transparent);
+            z-index: 4; pointer-events: none;
+            transition: opacity 1.5s ease;
+        }
+        .ground.fade-out { opacity: 0; }
+
+        /* ===== CARD ===== */
+        #message-card {
+            position: relative; z-index: 20; min-height: 100vh;
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 60px 0;
+            opacity: 0; pointer-events: none;
+            transition: opacity 1s ease, transform 1s cubic-bezier(0.34,1.56,0.64,1);
+            transform: scale(0.8);
+        }
+        #message-card.show { opacity: 1; transform: scale(1); pointer-events: all; }
+        .card {
+            width: min(900px, 95vw); padding: clamp(36px,5vw,56px);
+            background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px; border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3), 0 0 60px rgba(248,164,200,0.1), inset 0 1px 0 rgba(255,255,255,0.1);
+            position: relative; overflow: visible;
+        }
+        .card::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent 0%, rgba(248,164,200,0.05) 10%, transparent 20%, rgba(200,167,235,0.05) 30%, transparent 40%);
+            animation: cardShimmer 8s linear infinite;
+        }
+        @keyframes cardShimmer { to{transform:rotate(360deg)} }
+        .card-content { position: relative; z-index: 1; }
+        .card-greeting {
+            font-family: 'Dancing Script', cursive; font-size: clamp(2rem,5vw,3rem);
+            background: linear-gradient(135deg, var(--pink-light), var(--lavender), var(--peach));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            text-align: center; margin-bottom: 8px;
+        }
+        .card-name {
+            font-family: 'Playfair Display', serif; font-size: clamp(2.5rem,7vw,4rem); font-weight: 700;
+            text-align: center;
+            background: linear-gradient(135deg, #fdd6e5, #f8a4c8, #e86aab, #c9a7eb);
+            background-size: 300% 300%;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            animation: nameGlow 4s ease-in-out infinite; margin-bottom: 24px;
+        }
+        @keyframes nameGlow { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+        .card-divider { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, var(--pink-soft), transparent); margin: 0 auto 24px; }
+        .card-message {
+            font-family: 'Quicksand', sans-serif; font-size: clamp(1rem,2.5vw,1.2rem);
+            line-height: 2; color: rgba(255,255,255,0.88); text-align: left;
+        }
+        .card-message .line { display: block; margin-bottom: 6px; }
+        .typewriter-cursor {
+            display: inline-block; width: 2px; height: 1.1em; background: var(--pink-soft);
+            margin-left: 2px; vertical-align: text-bottom; animation: blink 0.8s step-end infinite;
+        }
+        @keyframes blink { 50%{opacity:0} }
+        .card-footer {
+            text-align: center; margin-top: 24px; opacity: 0; transform: translateY(10px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .card-footer.show { opacity: 1; transform: translateY(0); }
+        .card-footer-text { font-family: 'Dancing Script', cursive; font-size: 1.3rem; color: rgba(253,214,229,0.7); }
+        .card-stars { margin-top: 8px; font-size: 0.7rem; letter-spacing: 8px; color: rgba(248,164,200,0.5); }
+
+        /* ===== SCROLL HINT ===== */
+        .scroll-hint {
+            position: relative; z-index: 25; text-align: center; padding: 30px 0 10px;
+            opacity: 0; transition: opacity 1s ease;
+        }
+        .scroll-hint.show { opacity: 1; }
+        .scroll-arrow { display: inline-block; color: rgba(200,167,235,0.6); font-size: 1.8rem; animation: bounceDown 1.5s ease-in-out infinite; }
+        .scroll-hint-text { font-family: 'Quicksand', sans-serif; font-size: 0.85rem; color: rgba(200,167,235,0.5); letter-spacing: 2px; margin-bottom: 8px; }
+        @keyframes bounceDown { 0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)} }
+
+        /* ===== SECTIONS ===== */
+        .content-section {
+            position: relative; z-index: 20; padding: 0 20px 60px;
+            max-width: 900px; margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'Dancing Script', cursive; font-size: clamp(1.8rem,4vw,2.5rem);
+            text-align: center;
+            background: linear-gradient(135deg, var(--pink-light), var(--lavender));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 40px; padding-top: 40px;
+        }
+
+        /* Interest cards */
+        .interest-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px,100%), 1fr));
+            gap: 30px; margin-bottom: 50px;
+        }
+        .interest-card {
+            background: rgba(255,255,255,0.06); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+            padding: 30px 24px; text-align: center;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            opacity: 0; transform: translateY(40px);
+        }
+        .interest-card.visible { opacity: 1; transform: translateY(0); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .interest-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 30px rgba(200,167,235,0.1); }
+        .interest-icon { font-size: 2.5rem; margin-bottom: 14px; display: block; }
+        .interest-label {
+            font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 600;
+            color: var(--pink-light); margin-bottom: 10px;
+        }
+        .interest-desc {
+            font-family: 'Quicksand', sans-serif; font-size: 0.95rem; line-height: 1.8;
+            color: rgba(255,255,255,0.8);
+        }
+        .interest-card .accent-bar { width: 40px; height: 3px; border-radius: 2px; margin: 14px auto 0; }
+        .accent-lavender { background: linear-gradient(90deg, var(--lavender), var(--lavender-deep)); }
+        .accent-pink { background: linear-gradient(90deg, var(--pink-soft), var(--pink-deep)); }
+        .accent-gold { background: linear-gradient(90deg, var(--gold), #e8a84c); }
+        .accent-peach { background: linear-gradient(90deg, var(--peach), #ff9a76); }
+
+        /* GIF cards */
+        .gif-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 30px; }
+        .gif-card {
+            background: rgba(255,255,255,0.05); border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08); overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            opacity: 0; transform: translateY(30px) scale(0.95); max-width: 250px;
+        }
+        .gif-card.visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .gif-card:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 15px 40px rgba(0,0,0,0.3), 0 0 20px rgba(248,164,200,0.12); }
+        .gif-card img { width: 100%; height: auto; display: block; }
+        .gif-caption { padding: 12px 16px; font-family: 'Quicksand', sans-serif; font-size: 0.85rem; color: rgba(255,255,255,0.55); text-align: center; }
+
+        /* Quote banner */
+        .quote-banner {
+            position: relative; z-index: 20; text-align: center; padding: 50px 20px; margin: 20px auto 40px;
+            max-width: 700px; opacity: 0; transform: translateY(20px);
+        }
+        .quote-banner.visible { opacity: 1; transform: translateY(0); transition: opacity 1s ease, transform 1s ease; }
+        .quote-text {
+            font-family: 'Playfair Display', serif; font-size: clamp(1.1rem,3vw,1.5rem);
+            color: rgba(255,255,255,0.75); font-style: italic; line-height: 1.8;
+        }
+        .quote-attr { font-family: 'Quicksand', sans-serif; font-size: 0.85rem; color: rgba(200,167,235,0.5); margin-top: 14px; }
+
+        /* 3D model embed */
+        .model-showcase {
+            position: relative; z-index: 20; text-align: center;
+            padding: 40px 20px 60px; max-width: 700px; margin: 0 auto;
+            opacity: 0; transform: translateY(30px);
+        }
+        .model-showcase.visible { opacity: 1; transform: translateY(0); transition: opacity 1s ease, transform 1s ease; }
+        .model-frame {
+            width: 100%; aspect-ratio: 4/3; border-radius: 20px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(200,167,235,0.08);
+        }
+        .model-frame iframe { width: 100%; height: 100%; border: none; }
+        .model-caption {
+            font-family: 'Quicksand', sans-serif; font-size: 0.9rem;
+            color: rgba(255,255,255,0.5); margin-top: 16px;
+        }
+
+        /* Sanrio speech bubbles */
+        .sanrio-frame { position: relative; }
+        .speech-bubble {
+            position: absolute; z-index: 5;
+            background: rgba(255,255,255,0.92); color: #333;
+            font-family: 'Quicksand', sans-serif; font-size: 0.82rem; line-height: 1.5;
+            padding: 10px 14px; border-radius: 14px;
+            max-width: 200px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            opacity: 0; transform: scale(0.7);
+            pointer-events: none;
+        }
+        .speech-bubble.visible {
+            opacity: 1; transform: scale(1);
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .speech-bubble::after {
+            content: ''; position: absolute; width: 0; height: 0;
+            border: 8px solid transparent;
+        }
+        .sb-name {
+            font-weight: 700; display: block; margin-bottom: 2px;
+        }
+        .sb-1 { top: 8%; left: 3%; }
+        .sb-1 .sb-name { color: #e75480; }
+        .sb-1::after { bottom: -14px; left: 20px; border-top-color: rgba(255,255,255,0.92); }
+        .sb-1.visible { transition-delay: 0.3s; }
+
+        .sb-2 { top: 5%; right: 3%; }
+        .sb-2 .sb-name { color: #8b5cf6; }
+        .sb-2::after { bottom: -14px; right: 20px; border-top-color: rgba(255,255,255,0.92); }
+        .sb-2.visible { transition-delay: 0.8s; }
+
+        .sb-3 { bottom: 28%; left: 2%; }
+        .sb-3 .sb-name { color: #f472b6; }
+        .sb-3::after { top: -14px; left: 20px; border-bottom-color: rgba(255,255,255,0.92); }
+        .sb-3.visible { transition-delay: 1.3s; }
+
+        .sb-4 { bottom: 8%; right: 2%; }
+        .sb-4 .sb-name { color: #38bdf8; }
+        .sb-4::after { top: -14px; right: 20px; border-bottom-color: rgba(255,255,255,0.92); }
+        .sb-4.visible { transition-delay: 1.8s; }
+
+        .sb-5 { bottom: 5%; left: 50%; transform: translateX(-50%) scale(0.7); }
+        .sb-5.visible { transform: translateX(-50%) scale(1); transition-delay: 2.3s; }
+        .sb-5 .sb-name { color: #f59e0b; }
+        .sb-5::after { top: -14px; left: 50%; transform: translateX(-50%); border-bottom-color: rgba(255,255,255,0.92); }
+
+        @media (max-width: 600px) {
+            .speech-bubble { font-size: 0.72rem; max-width: 140px; padding: 8px 10px; }
+        }
+
+        /* ===== CAKE SECTION ===== */
+        .cake-section {
+            position: relative; z-index: 20; text-align: center;
+            padding: 40px 20px 60px; max-width: 750px; margin: 0 auto;
+            opacity: 0; transform: translateY(30px);
+        }
+        .cake-section.visible { opacity: 1; transform: translateY(0); transition: opacity 1s ease, transform 1s ease; }
+
+        .cake-stage {
+            position: relative; width: 100%; aspect-ratio: 4/3;
+            border-radius: 20px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(248,164,200,0.08);
+            margin-bottom: 20px;
+        }
+        .cake-stage iframe { width: 100%; height: 100%; border: none; }
+
+        /* Three.js shared canvas */
+        #three-canvas {
+            position: fixed; inset: 0; z-index: 18;
+            pointer-events: none; width: 100%; height: 100%;
+        }
+        .three-viewport {
+            width: 100%; height: 100%; position: relative;
+        }
+        .three-viewport .viewport-spinner {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: rgba(255,255,255,0.4); font-family: 'Quicksand', sans-serif; font-size: 0.9rem;
+        }
+        .three-viewport .viewport-spinner::after {
+            content: ''; width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.15);
+            border-top-color: var(--pink-soft); border-radius: 50%;
+            animation: spin3d 0.8s linear infinite; margin-left: 10px;
+        }
+        @keyframes spin3d { to { transform: rotate(360deg); } }
+
+        .cake-btn {
+            display: inline-block; margin-top: 20px; padding: 16px 40px;
+            font-family: 'Quicksand', sans-serif; font-size: 1.1rem; font-weight: 600;
+            color: white; background: linear-gradient(135deg, var(--pink-soft), var(--lavender));
+            border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 8px 30px rgba(248,164,200,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            letter-spacing: 1px;
+        }
+        .cake-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(248,164,200,0.4); }
+        .cake-btn:active { transform: translateY(0); }
+        .cake-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+        .cake-msg {
+            font-family: 'Dancing Script', cursive; font-size: 1.3rem;
+            color: var(--pink-light); margin-top: 16px;
+            opacity: 0; transition: opacity 0.8s ease;
+        }
+        .cake-msg.show { opacity: 1; }
+
+        /* ===== FEED SECTION ===== */
+        .feed-section {
+            position: relative; z-index: 20; text-align: center;
+            padding: 40px 20px 60px; max-width: 800px; margin: 0 auto;
+            opacity: 0; transform: translateY(30px); display: none;
+        }
+        .feed-section.visible { display: block; opacity: 1; transform: translateY(0); transition: opacity 1s ease 0.3s, transform 1s ease 0.3s; }
+
+        .feed-stage {
+            display: flex; align-items: center; justify-content: center;
+            gap: 30px; flex-wrap: wrap; margin: 30px 0;
+        }
+        .feed-model {
+            width: min(350px, 80vw); aspect-ratio: 1; border-radius: 20px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .feed-model iframe { width: 100%; height: 100%; border: none; }
+        .feed-model-label {
+            font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 600;
+            color: var(--pink-light); margin-top: 12px;
+        }
+
+        .feed-model .three-viewport {
+            width: 100%; height: 100%;
+        }
+
+        .feed-hearts {
+            position: absolute; top: 50%; left: 50%; pointer-events: none;
+            opacity: 0; transition: opacity 0.5s ease;
+        }
+        .feed-hearts.show { opacity: 1; }
+        .feed-hearts span {
+            position: absolute; font-size: 1.5rem;
+            animation: heartBurst 1.5s ease-out forwards;
+        }
+        @keyframes heartBurst {
+            0% { transform: translate(0,0) scale(0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
+        }
+
+        .feed-msg {
+            font-family: 'Dancing Script', cursive; font-size: 1.5rem;
+            color: var(--pink-light); margin-top: 20px;
+            opacity: 0; transition: opacity 1s ease;
+        }
+        .feed-msg.show { opacity: 1; }
+
+        /* ===== FINAL ===== */
+        .final-section {
+            position: relative; z-index: 20; text-align: center;
+            padding: 60px 20px 120px; opacity: 0; transform: translateY(20px);
+        }
+        .final-section.visible { opacity: 1; transform: translateY(0); transition: opacity 1s ease 0.2s, transform 1s ease 0.2s; }
+        .final-heart { font-size: 3rem; animation: heartPulse2 1.5s ease-in-out infinite; display: inline-block; }
+        @keyframes heartPulse2 { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+        .final-text {
+            font-family: 'Dancing Script', cursive; font-size: clamp(1.5rem,4vw,2.2rem);
+            color: var(--pink-light); margin-top: 16px;
+            text-shadow: 0 0 30px rgba(248,164,200,0.4);
+        }
+        .final-sub {
+            font-family: 'Quicksand', sans-serif; font-size: 0.9rem;
+            color: rgba(255,255,255,0.4); margin-top: 12px; letter-spacing: 4px;
+        }
+
+        /* ===== FIXED CANVASES ===== */
+        #confetti-canvas { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+        #petal-canvas { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .envelope { width: 180px; height: 120px; }
+            .envelope-body { width: 180px; height: 120px; }
+            .envelope-flap { width: 180px; height: 75px; }
+            .envelope-heart { font-size: 24px; }
+            .gif-card { max-width: 160px; }
+            .feed-stage { gap: 16px; }
+            .cake-slice-float { font-size: 3rem; }
+        }
+    </style>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="stage-landing">
+    <div class="landing-title">Something Special Awaits...</div>
+    <div class="envelope-container" id="envelope" role="button" tabindex="0" aria-label="Open envelope">
+        <div class="envelope-glow"></div>
+        <div class="envelope">
+            <div class="envelope-flap"></div>
+            <div class="envelope-body"></div>
+            <div class="envelope-heart">&#10084;</div>
+        </div>
+    </div>
+    <div class="landing-subtitle"><span>tap to open</span></div>
+</div>
+
+<!-- MAIN -->
+<div id="stage-main">
+    <canvas class="sky-canvas" id="sky-canvas"></canvas>
+    <div class="aurora"></div>
+    <canvas id="tree-canvas"></canvas>
+    <div class="ground" id="ground"></div>
+    <canvas id="petal-canvas"></canvas>
+
+    <!-- Birthday Card -->
+    <div id="message-card">
+        <div class="card">
+            <div class="card-content">
+                <div class="card-greeting">Happy Birthday</div>
+                <div class="card-name">Laiba</div>
+                <div class="card-divider"></div>
+                <div class="card-message" id="card-message"></div>
+                <div class="card-footer" id="card-footer">
+                    <div class="card-footer-text">With all the love in the world</div>
+                    <div class="card-stars">&#10043; &nbsp; &#10043; &nbsp; &#10043;</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint" id="scroll-hint">
+        <div class="scroll-hint-text">keep scrolling</div>
+        <div class="scroll-arrow">&#8964;</div>
+    </div>
+
+    <!-- Cute GIFs -->
+    <div class="content-section">
+        <div class="section-title">Because you deserve all the cuteness</div>
+        <div class="gif-row">
+            <div class="gif-card" data-reveal>
+                <img src="https://media.tenor.com/LiGTbtBFUdEAAAAj/peach-and-goma-hugging.gif" alt="Peach and Goma hugging" loading="lazy">
+                <div class="gif-caption">this is us btw</div>
+            </div>
+            <div class="gif-card" data-reveal>
+                <img src="https://media.tenor.com/tNyzkxR3sJYAAAAM/peach-and-goma.gif" alt="Peach and Goma party" loading="lazy">
+                <div class="gif-caption">party mode activated</div>
+            </div>
+            <div class="gif-card" data-reveal>
+                <img src="https://media.tenor.com/3NinCAOVwTkAAAAM/peach-goma.gif" alt="Peach and Goma love" loading="lazy">
+                <div class="gif-caption">sending you all the love</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AOT Quote -->
+    <div class="quote-banner" data-reveal>
+        <div class="quote-text">"If you win, you live. If you lose, you die. If you don't fight, you can't win."</div>
+        <div class="quote-attr">- Eren Yeager, Attack on Titan</div>
+    </div>
+
+    <!-- 3D Astronaut -->
+    <div class="model-showcase" data-reveal>
+        <div class="model-frame">
+            <div class="three-viewport" id="viewport-astronaut">
+                <div class="viewport-spinner">Loading</div>
+            </div>
+        </div>
+        <div class="model-caption">a little friend to wish you happy birthday</div>
+    </div>
+
+    <!-- Her Interests -->
+    <div class="content-section">
+        <div class="section-title">What makes you legendary</div>
+        <div class="interest-grid">
+            <div class="interest-card" data-reveal>
+                <span class="interest-icon">&#9876;</span>
+                <div class="interest-label">Attack on Titan</div>
+                <div class="interest-desc">You've got that Mikasa energy - fiercely loyal, quietly strong, and always protecting the people you love. Shinzou wo sasageyo, Laiba.</div>
+                <div class="accent-bar accent-lavender"></div>
+            </div>
+            <div class="interest-card" data-reveal>
+                <span class="interest-icon">&#128218;</span>
+                <div class="interest-label">Lost in Books</div>
+                <div class="interest-desc">The way you disappear into a story is honestly adorable. You don't just read books - you live in them, and that's a whole superpower.</div>
+                <div class="accent-bar accent-pink"></div>
+            </div>
+            <div class="interest-card" data-reveal>
+                <span class="interest-icon">&#127918;</span>
+                <div class="interest-label">Mobile Legends</div>
+                <div class="interest-desc">MVP of the battlefield. Whether you're carrying the team or rage-quitting, it's always entertaining. May your winrate stay forever blessed.</div>
+                <div class="accent-bar accent-gold"></div>
+            </div>
+            <div class="interest-card" data-reveal>
+                <span class="interest-icon">&#10024;</span>
+                <div class="interest-label">Simply Laiba</div>
+                <div class="interest-desc">The main character. The one everyone's rooting for. One of a kind, irreplaceable, and absolutely legendary - that's just you.</div>
+                <div class="accent-bar accent-pink"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- More GIFs -->
+    <div class="content-section">
+        <div class="section-title">Your aesthetic in a nutshell</div>
+        <div class="gif-row">
+            <div class="gif-card" data-reveal>
+                <img src="https://media.tenor.com/9BYTjBn5kjUAAAAM/sips-tea-frieren.gif" alt="Cozy anime reading" loading="lazy">
+                <div class="gif-caption">cozy reading vibes</div>
+            </div>
+            <div class="gif-card" data-reveal>
+                <img src="https://media.tenor.com/rXZjXySp1-MAAAAM/mikasa-scarf.gif" alt="Mikasa scarf" loading="lazy">
+                <div class="gif-caption">the queen herself</div>
+            </div>
+            <div class="gif-card" data-reveal>
+                <img src="https://media.tenor.com/hWWn-MsXY0kAAAAM/anime-bookworm.gif" alt="Anime bookworm" loading="lazy">
+                <div class="gif-caption">you with your books fr</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mikasa Quote -->
+    <div class="quote-banner" data-reveal>
+        <div class="quote-text">"The world is cruel, but also very beautiful."</div>
+        <div class="quote-attr">- Mikasa Ackerman, Attack on Titan</div>
+    </div>
+
+    <!-- Sanrio 3D model with speech bubbles -->
+    <div class="model-showcase sanrio-showcase" data-reveal>
+        <div class="model-frame sanrio-frame" id="sanrio-frame">
+            <iframe title="Hello Kitty and Friends" src="https://sketchfab.com/models/4de80f55a50641599cfd093918a78cce/embed?autostart=1&autospin=0.3&ui_theme=dark&ui_infos=0&ui_controls=1&ui_stop=0" allow="autoplay; fullscreen; xr-spatial-tracking" loading="lazy"></iframe>
+            <!-- Speech bubbles -->
+            <div class="speech-bubble sb-1" data-reveal><span class="sb-name">Hello Kitty:</span> Happy Birthday Laiba!! You're almost as cute as me... almost.</div>
+            <div class="speech-bubble sb-2" data-reveal><span class="sb-name">Kuromi:</span> Another year older and you STILL can't beat me in style. Happy bday tho.</div>
+            <div class="speech-bubble sb-3" data-reveal><span class="sb-name">My Melody:</span> Laiba you're literally the sweetest person ever!! Never change!!</div>
+            <div class="speech-bubble sb-4" data-reveal><span class="sb-name">Cinnamoroll:</span> I'd share my cinnamon roll with you and I don't do that for just anyone.</div>
+            <div class="speech-bubble sb-5" data-reveal><span class="sb-name">Pompompurin:</span> Laiba. Be honest. You forgot my birthday didn't you. Anyway happy birthday.</div>
+        </div>
+        <div class="model-caption">the squad showed up to roast you (with love)</div>
+    </div>
+
+    <!-- CAKE SECTION -->
+    <div class="cake-section" id="cake-section" data-reveal>
+        <div class="section-title">Time to make a wish!</div>
+        <div class="cake-stage" id="cake-stage">
+            <div class="three-viewport" id="viewport-cake">
+                <div class="viewport-spinner">Loading</div>
+            </div>
+        </div>
+        <button class="cake-btn" id="cut-cake-btn">Cut the Cake!</button>
+        <div class="cake-msg" id="cake-msg"></div>
+    </div>
+
+    <!-- FEED AHSAN SECTION -->
+    <div class="feed-section" id="feed-section">
+        <div class="section-title">Someone special wants a bite...</div>
+        <div class="feed-stage">
+            <div style="text-align:center;">
+                <div class="feed-model">
+                    <div class="three-viewport" id="viewport-batman">
+                        <div class="viewport-spinner">Loading</div>
+                    </div>
+                </div>
+                <div class="feed-model-label">Ahsan</div>
+            </div>
+            <div class="feed-hearts" id="feed-hearts"></div>
+        </div>
+        <button class="cake-btn" id="feed-btn">Feed Ahsan!</button>
+        <div class="feed-msg" id="feed-msg">Ahsan loved it! Thank you and happy birthday!</div>
+    </div>
+
+    <!-- FINAL -->
+    <div class="final-section" data-reveal>
+        <div class="final-heart">&#10084;&#65039;</div>
+        <div class="final-text">Happy Birthday, Laiba. You are so, so loved.</div>
+        <div class="final-sub">&#10043; here's to another amazing year &#10043;</div>
+    </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+<canvas id="three-canvas"></canvas>
+
+<script type="module">
+// ============================================================
+//  THREE.JS — Shared renderer + 3 scenes
+// ============================================================
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---- Tween utility ----
+function tween(obj, props, duration, easing = t => t < 0.5 ? 2*t*t : -1+((4-2*t)*t)) {
+    return new Promise(resolve => {
+        const start = {};
+        for (const k in props) start[k] = obj[k];
+        const t0 = performance.now();
+        function tick(now) {
+            let t = Math.min(1, (now - t0) / duration);
+            const e = easing(t);
+            for (const k in props) obj[k] = start[k] + (props[k] - start[k]) * e;
+            if (t < 1) requestAnimationFrame(tick);
+            else resolve();
+        }
+        requestAnimationFrame(tick);
+    });
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ---- Draco loader setup ----
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
+const gltfLoader = new GLTFLoader();
+gltfLoader.setDRACOLoader(dracoLoader);
+
+function loadGLB(url) {
+    return new Promise((resolve, reject) => {
+        gltfLoader.load(url, resolve, undefined, reject);
+    });
+}
+
+// ---- SceneManager ----
+class SceneManager {
+    constructor(canvas) {
+        this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+        this.renderer.setClearColor(0x000000, 0);
+        this.scenes = [];
+        this._running = false;
+        this._lastFrame = 0;
+
+        window.addEventListener('resize', () => {
+            this.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    add(entry) {
+        // entry: { id, scene, camera, controls, element, visible, update }
+        entry.visible = false;
+        this.scenes.push(entry);
+
+        // observe visibility
+        const obs = new IntersectionObserver(([e]) => {
+            entry.visible = e.isIntersecting;
+        }, { threshold: 0.05 });
+        obs.observe(entry.element);
+    }
+
+    start() {
+        if (this._running) return;
+        this._running = true;
+        const animate = (now) => {
+            requestAnimationFrame(animate);
+            // 30fps cap for Three.js scenes
+            if (now - this._lastFrame < 32) return;
+            this._lastFrame = now;
+
+            this.renderer.setScissorTest(true);
+            let anyVisible = false;
+
+            for (const s of this.scenes) {
+                if (!s.visible) continue;
+                anyVisible = true;
+
+                const rect = s.element.getBoundingClientRect();
+                const canvasRect = this.renderer.domElement.getBoundingClientRect();
+
+                const left = rect.left - canvasRect.left;
+                const bottom = canvasRect.height - (rect.top - canvasRect.top) - rect.height;
+                const width = rect.width;
+                const height = rect.height;
+
+                // Update camera aspect
+                if (s.camera.isPerspectiveCamera) {
+                    const aspect = width / height;
+                    if (Math.abs(s.camera.aspect - aspect) > 0.01) {
+                        s.camera.aspect = aspect;
+                        s.camera.updateProjectionMatrix();
+                    }
+                }
+
+                this.renderer.setViewport(left, bottom, width, height);
+                this.renderer.setScissor(left, bottom, width, height);
+
+                if (s.controls) s.controls.update();
+                if (s.update) s.update(now);
+
+                this.renderer.render(s.scene, s.camera);
+            }
+
+            if (!anyVisible) {
+                // Clear the canvas if nothing to render
+                this.renderer.setScissorTest(false);
+                this.renderer.clear();
+            }
+
+            this.renderer.setScissorTest(false);
+        };
+        requestAnimationFrame(animate);
+    }
+}
+
+// ---- Standard lighting ----
+function addLighting(scene) {
+    scene.add(new THREE.AmbientLight(0xf8a4c8, 0.7));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+    dir.position.set(3, 5, 4);
+    scene.add(dir);
+    const fill = new THREE.PointLight(0xc9a7eb, 0.5);
+    fill.position.set(-3, 2, -2);
+    scene.add(fill);
+}
+
+// ---- Init ----
+const threeCanvas = document.getElementById('three-canvas');
+const mgr = new SceneManager(threeCanvas);
+
+// Global API for interaction handlers
+window.__threeScenes = {};
+
+// ============ ASTRONAUT SCENE ============
+(async function initAstronaut() {
+    const el = document.getElementById('viewport-astronaut');
+    if (!el) return;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(0, 1, 4);
+    addLighting(scene);
+
+    const controls = new OrbitControls(camera, el);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enableZoom = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 2;
+    controls.target.set(0, 0.5, 0);
+
+    try {
+        const gltf = await loadGLB('astronaut.glb');
+        const model = gltf.scene;
+        // Center and scale
+        const box = new THREE.Box3().setFromObject(model);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3()).length();
+        model.position.sub(center);
+        const scale = 2.2 / size;
+        model.scale.setScalar(scale);
+        model.position.y += 0.2;
+        scene.add(model);
+        // Remove spinner
+        const spinner = el.querySelector('.viewport-spinner');
+        if (spinner) spinner.remove();
+    } catch(e) {
+        console.warn('Astronaut load failed:', e);
+        const spinner = el.querySelector('.viewport-spinner');
+        if (spinner) spinner.textContent = 'Could not load model';
+    }
+
+    let astroModel = scene.children.find(c => !c.isLight);
+    const baseY = astroModel ? astroModel.position.y : 0.2;
+
+    mgr.add({
+        id: 'astronaut', scene, camera, controls, element: el,
+        update: (now) => {
+            if (astroModel) {
+                astroModel.position.y = baseY + Math.sin(now * 0.001) * 0.15;
+                astroModel.rotation.z = Math.sin(now * 0.0007) * 0.08;
+            }
+        }
+    });
+})();
+
+// ============ CAKE + KNIFE SCENE ============
+(async function initCakeScene() {
+    const el = document.getElementById('viewport-cake');
+    if (!el) return;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(0, 2.5, 5);
+    addLighting(scene);
+
+    // Extra warm light for cake
+    const warmLight = new THREE.PointLight(0xffd700, 0.4);
+    warmLight.position.set(0, 3, 0);
+    scene.add(warmLight);
+
+    const controls = new OrbitControls(camera, el);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enableZoom = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.5;
+    controls.target.set(0, 0.8, 0);
+
+    let cakeModel = null, knifeModel = null;
+    let cakeCut = false;
+    let particles = [];
+
+    try {
+        const [cakeGltf, knifeGltf] = await Promise.all([
+            loadGLB('cake.glb'),
+            loadGLB('knife.glb')
+        ]);
+
+        // Cake
+        cakeModel = cakeGltf.scene;
+        const cakeBox = new THREE.Box3().setFromObject(cakeModel);
+        const cakeCenter = cakeBox.getCenter(new THREE.Vector3());
+        const cakeSize = cakeBox.getSize(new THREE.Vector3()).length();
+        cakeModel.position.sub(cakeCenter);
+        const cakeScale = 2.5 / cakeSize;
+        cakeModel.scale.setScalar(cakeScale);
+        cakeModel.position.y = 0;
+        scene.add(cakeModel);
+
+        // Knife
+        knifeModel = knifeGltf.scene;
+        const knifeBox = new THREE.Box3().setFromObject(knifeModel);
+        const knifeCenter = knifeBox.getCenter(new THREE.Vector3());
+        const knifeSize = knifeBox.getSize(new THREE.Vector3()).length();
+        knifeModel.position.sub(knifeCenter);
+        const knifeScale = 1.5 / knifeSize;
+        knifeModel.scale.setScalar(knifeScale);
+        // Position knife above cake, tilted
+        knifeModel.position.set(1.2, 3.0, 0.5);
+        knifeModel.rotation.set(0, 0, -Math.PI / 6);
+        scene.add(knifeModel);
+
+        const spinner = el.querySelector('.viewport-spinner');
+        if (spinner) spinner.remove();
+    } catch(e) {
+        console.warn('Cake/knife load failed:', e);
+        const spinner = el.querySelector('.viewport-spinner');
+        if (spinner) spinner.textContent = 'Could not load model';
+        return;
+    }
+
+    // Particle burst for cut effect
+    const particleGeo = new THREE.BufferGeometry();
+    const particleCount = 60;
+    const pPositions = new Float32Array(particleCount * 3);
+    const pColors = new Float32Array(particleCount * 3);
+    const pVelocities = [];
+    const sparkColors = [
+        new THREE.Color(0xf8a4c8), new THREE.Color(0xffd700),
+        new THREE.Color(0xc9a7eb), new THREE.Color(0xffffff)
+    ];
+    for (let i = 0; i < particleCount; i++) {
+        pPositions[i*3] = 0; pPositions[i*3+1] = 1.2; pPositions[i*3+2] = 0;
+        const c = sparkColors[Math.floor(Math.random() * sparkColors.length)];
+        pColors[i*3] = c.r; pColors[i*3+1] = c.g; pColors[i*3+2] = c.b;
+        pVelocities.push(new THREE.Vector3(
+            (Math.random()-0.5)*0.15, Math.random()*0.12+0.03, (Math.random()-0.5)*0.15
+        ));
+    }
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    particleGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+    const particleMat = new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, opacity: 0 });
+    const particleSystem = new THREE.Points(particleGeo, particleMat);
+    scene.add(particleSystem);
+
+    let particleLife = 0;
+
+    function updateParticles() {
+        if (particleLife <= 0) return;
+        particleLife -= 0.016;
+        particleMat.opacity = Math.max(0, particleLife * 2);
+        const pos = particleGeo.attributes.position.array;
+        for (let i = 0; i < particleCount; i++) {
+            pos[i*3] += pVelocities[i].x;
+            pos[i*3+1] += pVelocities[i].y;
+            pos[i*3+2] += pVelocities[i].z;
+            pVelocities[i].y -= 0.002; // gravity
+        }
+        particleGeo.attributes.position.needsUpdate = true;
+    }
+
+    // Cut animation
+    async function animateCakeCut() {
+        if (cakeCut || !knifeModel) return;
+        cakeCut = true;
+        controls.autoRotate = false;
+
+        // Hover over cake
+        await tween(knifeModel.position, { x: 0.3, y: 2.5, z: 0.3 }, 500);
+        await tween(knifeModel.rotation, { z: -Math.PI / 4 }, 300);
+
+        // Strike down
+        await tween(knifeModel.position, { y: 0.3 }, 400, t => t*t);
+
+        // Spark burst
+        particleLife = 1.5;
+        // Reset particle positions
+        const pos = particleGeo.attributes.position.array;
+        for (let i = 0; i < particleCount; i++) {
+            pos[i*3] = knifeModel.position.x + (Math.random()-0.5)*0.3;
+            pos[i*3+1] = 1.0;
+            pos[i*3+2] = knifeModel.position.z + (Math.random()-0.5)*0.3;
+            pVelocities[i].set(
+                (Math.random()-0.5)*0.15, Math.random()*0.12+0.03, (Math.random()-0.5)*0.15
+            );
+        }
+        particleGeo.attributes.position.needsUpdate = true;
+
+        // Cake wobble
+        if (cakeModel) {
+            const origRot = cakeModel.rotation.z;
+            tween(cakeModel.rotation, { z: origRot + 0.08 }, 100)
+                .then(() => tween(cakeModel.rotation, { z: origRot - 0.06 }, 100))
+                .then(() => tween(cakeModel.rotation, { z: origRot + 0.03 }, 80))
+                .then(() => tween(cakeModel.rotation, { z: origRot }, 80));
+        }
+
+        await delay(300);
+
+        // Retract knife
+        await tween(knifeModel.position, { y: 2.8, x: 1.5 }, 600);
+        await tween(knifeModel.rotation, { z: 0 }, 300);
+
+        controls.autoRotate = true;
+    }
+
+    window.__threeScenes.animateCakeCut = animateCakeCut;
+
+    mgr.add({
+        id: 'cake', scene, camera, controls, element: el,
+        update: () => { updateParticles(); }
+    });
+})();
+
+// ============ BATMAN SCENE ============
+(async function initBatmanScene() {
+    const el = document.getElementById('viewport-batman');
+    if (!el) return;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 1.5, 4.5);
+    addLighting(scene);
+
+    const controls = new OrbitControls(camera, el);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enableZoom = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1;
+    controls.target.set(0, 0.8, 0);
+
+    let skeleton = null;
+    let batmanModel = null;
+    let restPoses = {};
+
+    try {
+        const gltf = await loadGLB('batman.glb');
+        batmanModel = gltf.scene;
+        const box = new THREE.Box3().setFromObject(batmanModel);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3()).length();
+        batmanModel.position.sub(center);
+        const scale = 2.5 / size;
+        batmanModel.scale.setScalar(scale);
+        batmanModel.position.y = 0;
+        scene.add(batmanModel);
+
+        // Find skeleton
+        batmanModel.traverse(child => {
+            if (child.isSkinnedMesh && child.skeleton) {
+                skeleton = child.skeleton;
+            }
+        });
+
+        // Save rest poses for arm bones
+        if (skeleton) {
+            const boneNames = ['upperarm_r_012', 'lowerarm_r_013', 'hand_r_014',
+                               'upperarm_r', 'lowerarm_r', 'hand_r'];
+            for (const bone of skeleton.bones) {
+                for (const name of boneNames) {
+                    if (bone.name.toLowerCase().includes(name.toLowerCase()) ||
+                        bone.name.toLowerCase().includes(name.replace(/_\d+$/,'').toLowerCase())) {
+                        restPoses[bone.name] = {
+                            quat: bone.quaternion.clone(),
+                            pos: bone.position.clone()
+                        };
+                    }
+                }
+            }
+        }
+
+        const spinner = el.querySelector('.viewport-spinner');
+        if (spinner) spinner.remove();
+    } catch(e) {
+        console.warn('Batman load failed:', e);
+        const spinner = el.querySelector('.viewport-spinner');
+        if (spinner) spinner.textContent = 'Could not load model';
+        return;
+    }
+
+    // Create a simple cake slice mesh for the feeding animation
+    const sliceGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.15, 16, 1, false, 0, Math.PI / 3);
+    const sliceMat = new THREE.MeshStandardMaterial({ color: 0xf8a4c8, roughness: 0.6 });
+    const sliceMesh = new THREE.Mesh(sliceGeo, sliceMat);
+    sliceMesh.visible = false;
+    sliceMesh.position.set(-2.5, 1.2, 0);
+    scene.add(sliceMesh);
+
+    // Heart sprites for burst
+    const heartSprites = [];
+    const heartTexture = createHeartTexture();
+    for (let i = 0; i < 8; i++) {
+        const mat = new THREE.SpriteMaterial({ map: heartTexture, color: 0xff69b4, transparent: true, opacity: 0 });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(0.25, 0.25, 1);
+        sprite.position.set(0, 1.5, 0);
+        scene.add(sprite);
+        heartSprites.push({ sprite, vel: new THREE.Vector3(), life: 0 });
+    }
+
+    let heartsAnimating = false;
+    function updateHearts() {
+        if (!heartsAnimating) return;
+        let allDead = true;
+        for (const h of heartSprites) {
+            if (h.life <= 0) continue;
+            allDead = false;
+            h.life -= 0.012;
+            h.sprite.material.opacity = Math.max(0, h.life);
+            h.sprite.position.add(h.vel);
+            h.vel.y -= 0.001;
+        }
+        if (allDead) heartsAnimating = false;
+    }
+
+    function burstHearts() {
+        heartsAnimating = true;
+        for (const h of heartSprites) {
+            h.life = 1;
+            h.sprite.position.set(0, 1.5, 0);
+            h.vel.set((Math.random()-0.5)*0.06, Math.random()*0.05+0.02, (Math.random()-0.5)*0.06);
+            h.sprite.material.opacity = 1;
+        }
+    }
+
+    // Feed animation
+    async function animateFeed() {
+        if (!skeleton) {
+            // Fallback: just show hearts
+            burstHearts();
+            return;
+        }
+        controls.autoRotate = false;
+
+        // Show cake slice
+        sliceMesh.visible = true;
+        sliceMesh.position.set(-2.5, 1.2, 0);
+
+        // Fly slice toward batman's head
+        await tween(sliceMesh.position, { x: 0.2, y: 1.6, z: 0.5 }, 800);
+
+        // Try to raise right arm
+        const armBones = findArmBones(skeleton, 'r');
+        if (armBones.upper) {
+            const target = new THREE.Quaternion().setFromEuler(
+                new THREE.Euler(-Math.PI/3, 0, Math.PI/6)
+            );
+            await slerpBone(armBones.upper, target, 500);
+        }
+        if (armBones.lower) {
+            const target = new THREE.Quaternion().setFromEuler(
+                new THREE.Euler(-Math.PI/4, 0, 0)
+            );
+            await slerpBone(armBones.lower, target, 400);
+        }
+
+        // Slice reaches mouth
+        await tween(sliceMesh.position, { x: 0.1, y: 1.8, z: 0.3 }, 400);
+
+        // Nom nom - scale down slice
+        await tween(sliceMesh.scale, { x: 0, y: 0, z: 0 }, 500);
+        sliceMesh.visible = false;
+        sliceMesh.scale.set(1,1,1);
+
+        // Heart burst
+        burstHearts();
+
+        await delay(800);
+
+        // Return arm to rest
+        if (armBones.upper && restPoses[armBones.upper.name]) {
+            await slerpBone(armBones.upper, restPoses[armBones.upper.name].quat, 600);
+        }
+        if (armBones.lower && restPoses[armBones.lower.name]) {
+            await slerpBone(armBones.lower, restPoses[armBones.lower.name].quat, 500);
+        }
+
+        controls.autoRotate = true;
+    }
+
+    window.__threeScenes.animateFeed = animateFeed;
+
+    mgr.add({
+        id: 'batman', scene, camera, controls, element: el,
+        update: () => { updateHearts(); }
+    });
+})();
+
+// ---- Helper: find arm bones ----
+function findArmBones(skeleton, side) {
+    const result = { upper: null, lower: null, hand: null };
+    const names = skeleton.bones.map(b => b.name.toLowerCase());
+    for (const bone of skeleton.bones) {
+        const n = bone.name.toLowerCase();
+        if ((n.includes('upperarm') || n.includes('upper_arm')) && n.includes(side)) result.upper = bone;
+        if ((n.includes('lowerarm') || n.includes('lower_arm') || n.includes('forearm')) && n.includes(side)) result.lower = bone;
+        if (n.includes('hand') && n.includes(side) && !n.includes('index') && !n.includes('thumb') && !n.includes('middle') && !n.includes('ring') && !n.includes('pinky')) result.hand = bone;
+    }
+    return result;
+}
+
+// ---- Helper: slerp a bone's quaternion ----
+function slerpBone(bone, targetQuat, duration) {
+    return new Promise(resolve => {
+        const startQuat = bone.quaternion.clone();
+        const t0 = performance.now();
+        function tick(now) {
+            const t = Math.min(1, (now - t0) / duration);
+            const ease = t < 0.5 ? 2*t*t : -1+((4-2*t)*t);
+            bone.quaternion.slerpQuaternions(startQuat, targetQuat, ease);
+            if (t < 1) requestAnimationFrame(tick);
+            else resolve();
+        }
+        requestAnimationFrame(tick);
+    });
+}
+
+// ---- Helper: create heart texture ----
+function createHeartTexture() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ff69b4';
+    ctx.beginPath();
+    ctx.moveTo(32, 56);
+    ctx.bezierCurveTo(32, 56, 4, 36, 4, 18);
+    ctx.bezierCurveTo(4, 6, 16, 2, 24, 10);
+    ctx.bezierCurveTo(28, 14, 32, 20, 32, 20);
+    ctx.bezierCurveTo(32, 20, 36, 14, 40, 10);
+    ctx.bezierCurveTo(48, 2, 60, 6, 60, 18);
+    ctx.bezierCurveTo(60, 36, 32, 56, 32, 56);
+    ctx.fill();
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+}
+
+// Start rendering
+mgr.start();
+</script>
+
+<script>
+// ============================================================
+//  UTILITIES
+// ============================================================
+const rand = (min, max) => min + Math.random() * (max - min);
+const randInt = (min, max) => Math.floor(rand(min, max + 1));
+const lerp = (a, b, t) => a + (b - a) * t;
+const PI2 = Math.PI * 2;
+
+function resizeCanvas(canvas, w, h) {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+    return ctx;
+}
+
+// ============================================================
+//  LANDING SPARKLES
+// ============================================================
+(function() {
+    const landing = document.getElementById('stage-landing');
+    for (let i = 0; i < 40; i++) {
+        const s = document.createElement('div');
+        s.className = 'sparkle';
+        s.style.left = rand(5,95)+'%'; s.style.top = rand(10,90)+'%';
+        s.style.width = s.style.height = rand(2,5)+'px';
+        s.style.animationDuration = rand(3,6)+'s'; s.style.animationDelay = rand(0,5)+'s';
+        s.style.background = ['#fff','#fdd6e5','#c9a7eb','#ffd6ba'][randInt(0,3)];
+        landing.appendChild(s);
+    }
+})();
+
+// ============================================================
+//  STARRY SKY
+// ============================================================
+class StarrySky {
+    constructor(canvas) {
+        this.canvas = canvas; this.w = window.innerWidth; this.h = window.innerHeight;
+        this.ctx = resizeCanvas(canvas, this.w, this.h);
+        this.stars = []; this.shootingStars = []; this.init();
+    }
+    init() {
+        for (let i = 0; i < 200; i++) {
+            this.stars.push({
+                x: rand(0,this.w), y: rand(0,this.h*0.75), r: rand(0.3,2),
+                alpha: rand(0.3,1), speed: rand(0.003,0.015), phase: rand(0,PI2),
+            });
+        }
+    }
+    spawnShootingStar() {
+        if (Math.random() < 0.003 && this.shootingStars.length < 2) {
+            this.shootingStars.push({
+                x: rand(0,this.w*0.7), y: rand(0,this.h*0.3),
+                len: rand(60,120), speed: rand(6,12), angle: rand(0.3,0.8), alpha: 1, life: 1,
+            });
+        }
+    }
+    draw(t) {
+        const ctx = this.ctx;
+        const grad = ctx.createLinearGradient(0,0,0,this.h);
+        grad.addColorStop(0,'#0a0a2e'); grad.addColorStop(0.4,'#1a1a4e');
+        grad.addColorStop(0.7,'#2d1b4e'); grad.addColorStop(1,'#1a0a2e');
+        ctx.fillStyle = grad; ctx.fillRect(0,0,this.w,this.h);
+        for (const s of this.stars) {
+            const tw = 0.5 + 0.5 * Math.sin(t * s.speed * 60 + s.phase);
+            ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,PI2);
+            ctx.fillStyle = `rgba(255,255,255,${s.alpha*tw})`; ctx.fill();
+            if (s.r > 1.2) {
+                ctx.beginPath(); ctx.arc(s.x,s.y,s.r*3,0,PI2);
+                ctx.fillStyle = `rgba(255,255,255,${0.05*tw})`; ctx.fill();
+            }
+        }
+        this.spawnShootingStar();
+        for (let i = this.shootingStars.length-1; i >= 0; i--) {
+            const ss = this.shootingStars[i];
+            ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${ss.alpha*ss.life})`; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(ss.x,ss.y);
+            ctx.lineTo(ss.x-Math.cos(ss.angle)*ss.len, ss.y-Math.sin(ss.angle)*ss.len);
+            ctx.stroke(); ctx.restore();
+            ss.x += Math.cos(ss.angle)*ss.speed; ss.y += Math.sin(ss.angle)*ss.speed;
+            ss.life -= 0.012;
+            if (ss.life <= 0) this.shootingStars.splice(i,1);
+        }
+    }
+    resize() {
+        this.w = window.innerWidth; this.h = window.innerHeight;
+        this.ctx = resizeCanvas(this.canvas, this.w, this.h); this.stars = []; this.init();
+    }
+}
+
+// ============================================================
+//  CHERRY BLOSSOM TREE
+// ============================================================
+class BlossomTree {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.w = window.innerWidth; this.h = window.innerHeight;
+        canvas.style.width = this.w+'px'; canvas.style.height = this.h+'px';
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = this.w*dpr; canvas.height = this.h*dpr;
+        this.ctx = canvas.getContext('2d'); this.ctx.scale(dpr, dpr);
+        this.segments = []; this.blossoms = []; this.growing = false; this.done = false;
+    }
+    start() {
+        this.growing = true; this.segments = []; this.blossoms = [];
+        const trunkLen = this.h * rand(0.32, 0.38);
+        const trunkThick = Math.max(16, this.w * 0.022);
+        this._generate(this.w/2, this.h, -Math.PI/2, trunkLen, trunkThick, 0);
+        this.segments.sort((a,b) => a.depth - b.depth);
+        let delay = 0;
+        for (const seg of this.segments) { seg.delay = delay; delay += rand(0.6, 1.5); }
+        this._totalFrames = delay + 80; this._frame = 0;
+    }
+    _generate(x, y, angle, length, thickness, depth) {
+        if (depth > 12 || length < 6 || thickness < 0.4) return;
+        const bend = rand(-0.18, 0.18);
+        const midAngle = angle + bend;
+        const mx = x + Math.cos(midAngle)*length*0.5;
+        const my = y + Math.sin(midAngle)*length*0.5;
+        const ex = x + Math.cos(angle + bend*0.5)*length;
+        const ey = y + Math.sin(angle + bend*0.5)*length;
+        const endThickness = thickness * rand(0.6, 0.72);
+        const lum = Math.max(22, 52 - depth*4);
+        const hue = randInt(12,35), sat = randInt(18,40);
+        this.segments.push({
+            x1:x, y1:y, cx:mx, cy:my, x2:ex, y2:ey,
+            t1:thickness, t2:endThickness, depth,
+            barkColor:`hsl(${hue},${sat}%,${lum}%)`,
+            barkHighlight:`hsl(${hue},${sat-5}%,${lum+10}%)`,
+            progress:0, delay:0,
+        });
+        const numChildren = depth < 2 ? randInt(2,3) : (Math.random() < 0.7 ? 2 : 3);
+        const childSpread = depth < 2 ? rand(0.35,0.65) : rand(0.25,0.6);
+        for (let i = 0; i < numChildren; i++) {
+            const childAngle = angle + (i-(numChildren-1)/2)*childSpread + rand(-0.12,0.12);
+            this._generate(ex, ey, childAngle, length*rand(0.58,0.76), endThickness*rand(0.68,0.85), depth+1);
+        }
+        if (depth >= 4 && length < this.h*0.15) {
+            for (let i = 0; i < randInt(4,10); i++) {
+                const pinkVal = randInt(140,220), alpha = rand(0.55,0.92);
+                this.blossoms.push({
+                    x:ex+rand(-22,22), y:ey+rand(-22,22), size:rand(5,13),
+                    petalCount:randInt(4,6), rotOffset:rand(0,PI2),
+                    petalColor:`rgba(255,${pinkVal},${pinkVal+randInt(10,40)},${alpha})`,
+                    centerColor:`rgba(255,${randInt(200,240)},${randInt(100,170)},${alpha+0.05})`,
+                    scale:0, maxScale:1, growSpeed:rand(0.015,0.045), phase:rand(0,PI2),
+                });
+            }
+        }
+    }
+    update() {
+        if (!this.growing) return;
+        this._frame++;
+        let allDone = true;
+        for (const seg of this.segments) {
+            if (this._frame < seg.delay) { allDone = false; continue; }
+            if (seg.progress < 1) { seg.progress = Math.min(1, seg.progress + 0.04); allDone = false; }
+        }
+        for (const bl of this.blossoms) {
+            if (this._frame > this._totalFrames*0.35 && bl.scale < bl.maxScale) {
+                bl.scale = Math.min(bl.maxScale, bl.scale + bl.growSpeed);
+            }
+        }
+        if (allDone && this.blossoms.every(b => b.scale >= b.maxScale)) this.done = true;
+    }
+    draw() {
+        const ctx = this.ctx; ctx.clearRect(0,0,this.w,this.h);
+        for (const seg of this.segments) {
+            if (seg.progress <= 0) continue;
+            const p = seg.progress, steps = Math.max(8, Math.floor(24*p));
+            const L = [], R = [];
+            for (let i = 0; i <= steps; i++) {
+                const f = (i/steps)*p, u = 1-f;
+                const px = u*u*seg.x1+2*u*f*seg.cx+f*f*seg.x2;
+                const py = u*u*seg.y1+2*u*f*seg.cy+f*f*seg.y2;
+                const tx = -2*u*seg.x1+2*(1-2*f)*seg.cx+2*f*seg.x2;
+                const ty = -2*u*seg.y1+2*(1-2*f)*seg.cy+2*f*seg.y2;
+                const tl = Math.sqrt(tx*tx+ty*ty)||1;
+                const nx = -ty/tl, ny = tx/tl, th = lerp(seg.t1,seg.t2,f)/2;
+                L.push({x:px+nx*th, y:py+ny*th}); R.push({x:px-nx*th, y:py-ny*th});
+            }
+            ctx.save(); ctx.fillStyle = seg.barkColor; ctx.beginPath();
+            ctx.moveTo(L[0].x,L[0].y);
+            for (let i=1;i<L.length;i++) ctx.lineTo(L[i].x,L[i].y);
+            for (let i=R.length-1;i>=0;i--) ctx.lineTo(R[i].x,R[i].y);
+            ctx.closePath(); ctx.fill();
+            if (seg.t1 > 3) {
+                ctx.fillStyle = seg.barkHighlight; ctx.globalAlpha = 0.22; ctx.beginPath();
+                ctx.moveTo(L[0].x,L[0].y);
+                for (let i=1;i<L.length;i++) ctx.lineTo(L[i].x,L[i].y);
+                for (let i=L.length-1;i>=0;i--) ctx.lineTo((L[i].x+R[i].x)/2,(L[i].y+R[i].y)/2);
+                ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+            }
+            ctx.restore();
+        }
+        for (const bl of this.blossoms) {
+            if (bl.scale <= 0.01) continue;
+            ctx.save(); ctx.translate(bl.x,bl.y); ctx.scale(bl.scale,bl.scale);
+            const step = PI2/bl.petalCount;
+            for (let i=0;i<bl.petalCount;i++) {
+                ctx.save(); ctx.rotate(bl.rotOffset+i*step);
+                ctx.fillStyle = bl.petalColor; ctx.beginPath(); ctx.moveTo(0,0);
+                ctx.bezierCurveTo(bl.size*0.4,-bl.size*0.35,bl.size,-bl.size*0.25,bl.size*0.85,0);
+                ctx.bezierCurveTo(bl.size,bl.size*0.25,bl.size*0.4,bl.size*0.35,0,0);
+                ctx.fill(); ctx.restore();
+            }
+            ctx.fillStyle = bl.centerColor; ctx.beginPath(); ctx.arc(0,0,bl.size*0.22,0,PI2); ctx.fill();
+            ctx.strokeStyle = bl.centerColor; ctx.lineWidth = 0.5;
+            for (let i=0;i<3;i++) {
+                const sa = bl.rotOffset+i*(PI2/3);
+                ctx.beginPath(); ctx.moveTo(0,0);
+                ctx.lineTo(Math.cos(sa)*bl.size*0.35, Math.sin(sa)*bl.size*0.35); ctx.stroke();
+                ctx.fillStyle = 'rgba(255,220,130,0.8)'; ctx.beginPath();
+                ctx.arc(Math.cos(sa)*bl.size*0.35, Math.sin(sa)*bl.size*0.35,1,0,PI2); ctx.fill();
+            }
+            ctx.globalAlpha = 0.1; ctx.fillStyle = bl.petalColor;
+            ctx.beginPath(); ctx.arc(0,0,bl.size*1.6,0,PI2); ctx.fill();
+            ctx.restore();
+        }
+    }
+}
+
+// ============================================================
+//  FLOATING PETALS
+// ============================================================
+class PetalSystem {
+    constructor(canvas) {
+        this.canvas = canvas; this.w = window.innerWidth; this.h = window.innerHeight;
+        this.ctx = resizeCanvas(canvas, this.w, this.h); this.petals = [];
+    }
+    spawn() {
+        if (this.petals.length < 50 && Math.random() < 0.08) {
+            this.petals.push({
+                x:rand(-20,this.w+20), y:rand(-30,-10), r:rand(3,7),
+                rotation:rand(0,PI2), rotSpeed:rand(-0.03,0.03),
+                vx:rand(-0.5,0.5), vy:rand(0.4,1.2),
+                wobbleAmp:rand(0.5,2), wobbleSpeed:rand(0.02,0.05), phase:rand(0,PI2),
+                alpha:rand(0.3,0.7),
+                color:['#ffc0cb','#ffb6c1','#fdd6e5','#f8a4c8','#e8b4d0','#dda0dd','#fff0f5','#ffe4e1'][randInt(0,7)],
+            });
+        }
+    }
+    update(t) {
+        this.spawn();
+        for (let i=this.petals.length-1;i>=0;i--) {
+            const p = this.petals[i];
+            p.x += p.vx + Math.sin(t*p.wobbleSpeed*60+p.phase)*p.wobbleAmp*0.3;
+            p.y += p.vy; p.rotation += p.rotSpeed;
+            if (p.y > this.h+20) this.petals.splice(i,1);
+        }
+    }
+    draw() {
+        const ctx = this.ctx; ctx.clearRect(0,0,this.w,this.h);
+        for (const p of this.petals) {
+            ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rotation);
+            ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.moveTo(0,0);
+            ctx.bezierCurveTo(p.r,-p.r,p.r*2,0,0,p.r*1.5);
+            ctx.bezierCurveTo(-p.r*2,0,-p.r,-p.r,0,0);
+            ctx.fill(); ctx.restore();
+        }
+    }
+    resize() { this.w=window.innerWidth; this.h=window.innerHeight; this.ctx=resizeCanvas(this.canvas,this.w,this.h); }
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+class Confetti {
+    constructor(canvas) {
+        this.canvas = canvas; this.w = window.innerWidth; this.h = window.innerHeight;
+        this.ctx = resizeCanvas(canvas, this.w, this.h); this.particles = []; this.active = false;
+    }
+    burst(x,y,count=120) {
+        this.active = true;
+        const colors = ['#f8a4c8','#fdd6e5','#c9a7eb','#ffd6ba','#f0c27f','#ff8fab','#a7c7e7','#b5ead7','#ffb7b2','#e2f0cb','#ffdac1','#c7ceea'];
+        for (let i=0;i<count;i++) {
+            const a=rand(0,PI2), v=rand(4,14);
+            this.particles.push({
+                x,y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-rand(2,6),
+                w:rand(4,10), h:rand(6,14), color:colors[randInt(0,colors.length-1)],
+                rotation:rand(0,PI2), rotSpeed:rand(-0.15,0.15),
+                gravity:0.12, drag:0.98, alpha:1, fadeSpeed:rand(0.003,0.01), shape:randInt(0,2),
+            });
+        }
+    }
+    update() {
+        if (!this.active) return;
+        for (let i=this.particles.length-1;i>=0;i--) {
+            const p=this.particles[i];
+            p.vx*=p.drag; p.vy*=p.drag; p.vy+=p.gravity;
+            p.x+=p.vx; p.y+=p.vy; p.rotation+=p.rotSpeed; p.alpha-=p.fadeSpeed;
+            if (p.alpha<=0) this.particles.splice(i,1);
+        }
+        if (!this.particles.length) this.active = false;
+    }
+    draw() {
+        const ctx=this.ctx; ctx.clearRect(0,0,this.w,this.h);
+        if (!this.active) return;
+        for (const p of this.particles) {
+            ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rotation);
+            ctx.globalAlpha=p.alpha; ctx.fillStyle=p.color;
+            if (p.shape===0) ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+            else if (p.shape===1) { ctx.beginPath(); ctx.arc(0,0,p.w/2,0,PI2); ctx.fill(); }
+            else {
+                ctx.beginPath();
+                for (let j=0;j<5;j++) {
+                    const a=(j*4*Math.PI)/5-Math.PI/2;
+                    ctx.lineTo(Math.cos(a)*p.w/2,Math.sin(a)*p.w/2);
+                    const a2=a+(2*Math.PI)/5;
+                    ctx.lineTo(Math.cos(a2)*p.w/4,Math.sin(a2)*p.w/4);
+                }
+                ctx.closePath(); ctx.fill();
+            }
+            ctx.restore();
+        }
+    }
+    resize() { this.w=window.innerWidth; this.h=window.innerHeight; this.ctx=resizeCanvas(this.canvas,this.w,this.h); }
+}
+
+// ============================================================
+//  TYPEWRITER
+// ============================================================
+class Typewriter {
+    constructor(el,lines,speed=45) {
+        this.el=el; this.lines=lines; this.speed=speed;
+        this.lineIndex=0; this.charIndex=0; this.currentText=''; this.done=false;
+    }
+    start() { return new Promise(r => { this.resolve=r; this.type(); }); }
+    type() {
+        if (this.lineIndex >= this.lines.length) { this.done=true; this.render(false); this.resolve?.(); return; }
+        const line = this.lines[this.lineIndex];
+        if (this.charIndex <= line.length) {
+            this.currentText = line.substring(0, this.charIndex); this.render(true);
+            this.charIndex++; setTimeout(() => this.type(), this.speed + rand(-2,2));
+        } else { this.lineIndex++; this.charIndex=0; this.currentText=''; setTimeout(() => this.type(), 120); }
+    }
+    render(cur) {
+        let h = '';
+        for (let i=0;i<this.lineIndex;i++) h += `<span class="line">${this.lines[i]}</span>`;
+        if (this.lineIndex < this.lines.length)
+            h += `<span class="line">${this.currentText}${cur?'<span class="typewriter-cursor"></span>':''}</span>`;
+        this.el.innerHTML = h;
+    }
+}
+
+// ============================================================
+//  SCROLL REVEAL
+// ============================================================
+function initScrollReveal() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+}
+
+// ============================================================
+//  CAKE INTERACTION
+// ============================================================
+function initCakeInteraction(confetti) {
+    const cutBtn = document.getElementById('cut-cake-btn');
+    const cakeMsg = document.getElementById('cake-msg');
+    const feedSection = document.getElementById('feed-section');
+
+    cutBtn.addEventListener('click', () => {
+        cutBtn.disabled = true;
+
+        // Trigger Three.js knife animation
+        if (window.__threeScenes && window.__threeScenes.animateCakeCut) {
+            window.__threeScenes.animateCakeCut();
+        }
+
+        // Confetti!
+        setTimeout(() => {
+            const rect = document.getElementById('cake-stage').getBoundingClientRect();
+            confetti.burst(rect.left + rect.width/2, rect.top + rect.height/2, 100);
+        }, 700);
+
+        // Show message
+        setTimeout(() => {
+            cakeMsg.textContent = 'You made a wish! Now let\'s share the cake...';
+            cakeMsg.classList.add('show');
+            cutBtn.style.display = 'none';
+        }, 900);
+
+        // Reveal feed section
+        setTimeout(() => {
+            feedSection.classList.add('visible');
+            feedSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 2200);
+    });
+}
+
+// ============================================================
+//  FEED INTERACTION
+// ============================================================
+function initFeedInteraction(confetti) {
+    const feedBtn = document.getElementById('feed-btn');
+    const feedHearts = document.getElementById('feed-hearts');
+    const feedMsg = document.getElementById('feed-msg');
+
+    feedBtn.addEventListener('click', () => {
+        feedBtn.disabled = true;
+
+        // Trigger Three.js feed animation
+        if (window.__threeScenes && window.__threeScenes.animateFeed) {
+            window.__threeScenes.animateFeed();
+        }
+
+        // Burst HTML hearts
+        setTimeout(() => {
+            feedHearts.classList.add('show');
+            const emojis = ['&#10084;&#65039;','&#128150;','&#128156;','&#10024;','&#128155;','&#127856;'];
+            for (let i = 0; i < 12; i++) {
+                const span = document.createElement('span');
+                span.innerHTML = emojis[i % emojis.length];
+                span.style.setProperty('--tx', (rand(-80,80))+'px');
+                span.style.setProperty('--ty', (rand(-100,-30))+'px');
+                span.style.animationDelay = (i*0.1)+'s';
+                feedHearts.appendChild(span);
+            }
+
+            // Confetti
+            const rect = feedBtn.getBoundingClientRect();
+            confetti.burst(rect.left + rect.width/2, rect.top, 80);
+        }, 800);
+
+        // Show message
+        setTimeout(() => {
+            feedMsg.classList.add('show');
+            feedBtn.style.display = 'none';
+        }, 1800);
+    });
+}
+
+// ============================================================
+//  MAIN
+// ============================================================
+(function main() {
+    const skyCanvas = document.getElementById('sky-canvas');
+    const treeCanvas = document.getElementById('tree-canvas');
+    const petalCanvas = document.getElementById('petal-canvas');
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const stageLanding = document.getElementById('stage-landing');
+    const stageMain = document.getElementById('stage-main');
+    const messageCard = document.getElementById('message-card');
+    const cardMessage = document.getElementById('card-message');
+    const cardFooter = document.getElementById('card-footer');
+    const scrollHint = document.getElementById('scroll-hint');
+    const envelope = document.getElementById('envelope');
+    const ground = document.getElementById('ground');
+
+    const sky = new StarrySky(skyCanvas);
+    const tree = new BlossomTree(treeCanvas);
+    const petals = new PetalSystem(petalCanvas);
+    const confetti = new Confetti(confettiCanvas);
+
+    let started = false, showTree = false, showCard = false;
+    let startTime = performance.now();
+
+    function animate(now) {
+        const t = (now - startTime) / 1000;
+        sky.draw(t);
+        if (showTree) { tree.update(); tree.draw(); }
+        if (showTree && tree.done && !showCard) {
+            showCard = true;
+            setTimeout(() => {
+                // Fade out the tree so it doesn't block scrollable content
+                treeCanvas.classList.add('fade-out');
+                ground.classList.add('fade-out');
+
+                messageCard.classList.add('show');
+                const cx = window.innerWidth/2, cy = window.innerHeight/2;
+                confetti.burst(cx,cy,150);
+                setTimeout(() => confetti.burst(cx-100,cy-50,80), 300);
+                setTimeout(() => confetti.burst(cx+100,cy-50,80), 600);
+
+                const tw = new Typewriter(cardMessage, [
+                    "Happy Birthday Laiba,",
+                    "",
+                    "I wish you all the happiness and blessings in this world and in the hereafter.",
+                    "",
+                    "You have been an extremely valuable friend in my life, have helped me continuously and been there for me when no one else was. I truly appreciate your time that you give me.",
+                    "",
+                    "Our time together makes the world pause for me and I can be in the moment with you, forget everything else that matters, which makes you my escape as well.",
+                    "",
+                    "You have a golden soul and you are very generous and kind, truthful. You are extremely smart as well, very intelligent and you should think highly of yourself.",
+                    "",
+                    "You are peak gamer as well - not to be sexist but the only woman I met that is sooooo good at games and it's so nice to play games w you as your duo in every game we can and it's always a blast and I hope we get to do it again and again.",
+                    "",
+                    "I wish you a very happiest birthday, have a good one. I am literally coding this and finishing this project off as I am going to work in an uber running late but I still wanted to finish it before your birthday. It's a little cringe but it is what it is, hope you enjoy it. \u{1F90D}",
+                ], 4);
+
+                setTimeout(async () => {
+                    await tw.start();
+                    cardFooter.classList.add('show');
+                    setTimeout(() => {
+                        confetti.burst(window.innerWidth*0.3, window.innerHeight*0.4, 60);
+                        confetti.burst(window.innerWidth*0.7, window.innerHeight*0.4, 60);
+                    }, 500);
+                    setTimeout(() => {
+                        document.documentElement.classList.add('scrollable');
+                        scrollHint.classList.add('show');
+                        initScrollReveal();
+                        initCakeInteraction(confetti);
+                        initFeedInteraction(confetti);
+                    }, 1200);
+                }, 800);
+            }, 1000);
+        }
+        petals.update(t); petals.draw();
+        confetti.update(); confetti.draw();
+        requestAnimationFrame(animate);
+    }
+
+    function begin() {
+        if (started) return; started = true;
+        const envFlap = document.querySelector('.envelope-flap');
+        envFlap.style.transform = 'rotateX(180deg)'; envFlap.style.transition = 'transform 0.8s ease';
+        setTimeout(() => {
+            stageLanding.classList.add('hide');
+            stageMain.classList.add('active');
+            setTimeout(() => { showTree = true; tree.start(); stageLanding.style.display = 'none'; }, 1200);
+        }, 800);
+    }
+
+    envelope.addEventListener('click', begin);
+    envelope.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') begin(); });
+    window.addEventListener('resize', () => { sky.resize(); petals.resize(); confetti.resize(); });
+    requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
